@@ -1,0 +1,23 @@
+version = 1
+revision = 3
+requires-python = ">=3.14"
+
+[[package]]
+name = "epublication"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "minixml" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "minixml", specifier = ">=0.7.1" }]
+
+[[package]]
+name = "minixml"
+version = "0.7.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/85/ed/578edba20ccf47491a112c4f89c8eb460541e502a9e97c0e6381a831bbff/minixml-0.7.1.tar.gz", hash = "sha256:14839deeb225c12690a6642d073fa93295ce272d42d87157c5fd11733bd66a0d", size = 7595, upload-time = "2026-11-27T10:42:06.49Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4d/e6/e73dcfbc2eade124b6fdafa2799704bc16d0125828eb63f498537d9ef4c5/minixml-0.7.1-py3-none-any.whl", hash = "sha256:f2fc1c2b0c17aa4b9b87a3bd1a1d6317a59eb881fdf6cc38e2e54b9e752a7db8", size = 9654, upload-time = "2026-11-27T10:42:05.566Z" },
+]
