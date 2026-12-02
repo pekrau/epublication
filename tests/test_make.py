@@ -1,3 +1,5 @@
+"Test creating a publications."
+
 import pytest
 import epublication
 
@@ -37,7 +39,7 @@ li {
     )
     publication.creators.append("Thomas Hansen")
     publication.creators.append("Per Kraulis")
-    publication.contributors.append(f"epub3_writer {__version__}")
+    publication.contributors.append(f"epublication {epublication.__version__}")
     publication.description = "Testing a few chapters, a subsection, and a TOC."
     publication.add_section(
         epublication.Section(
@@ -54,7 +56,7 @@ li {
 	<p>Nullam eros diam, hendrerit vel nibh in, malesuada aliquet massa. Nam blandit egestas massa, sit amet efficitur erat luctus vel. In eu leo at nibh egestas venenatis vel nec eros. Nulla bibendum sapien vel velit iaculis, in feugiat risus vestibulum. Suspendisse placerat laoreet eros, et ullamcorper est ornare eu. Praesent imperdiet lacus vel vehicula accumsan. Donec fringilla odio velit. Cras tempus est in lacus eleifend, cursus pellentesque lorem vehicula. Ut metus turpis, posuere eget imperdiet eget, bibendum in tortor. Mauris id dolor tellus. Suspendisse at nisi tellus. Duis lectus arcu, pulvinar et pretium in, tincidunt facilisis nulla. Nulla ullamcorper aliquam ullamcorper. Nunc ultricies nibh vitae urna hendrerit varius.</p>""",
         ),
     )
-    chapter2 = Section(
+    chapter2 = epublication.Section(
         "Chapter 2",
         styles="template",
         content="""<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas id ex urna. Quisque at fringilla ex. Aliquam erat volutpat. Nullam ac dignissim eros, sed iaculis dolor. Nullam sit amet libero convallis, porttitor nisl sed, pulvinar dolor. Vivamus ornare libero ipsum, eget interdum lorem viverra sed. Praesent sollicitudin viverra mauris ut gravida. Cras nec lorem id velit malesuada auctor. Pellentesque dignissim tortor vel tempus mattis. Integer sapien tortor, dignissim non purus eget, laoreet convallis dolor. Morbi vitae ante non tortor pharetra rutrum. Fusce pretium sapien nulla, sed pretium tortor ultrices sit amet.</p>
@@ -79,7 +81,7 @@ li {
     )
     publication.add_section(chapter2)
     chapter2.add_section(
-        Section(
+        epublication.Section(
             "A subsection to chapter 2",
             add_title=False,
             styles="template",
@@ -88,7 +90,7 @@ li {
     )
 
     publication.add_section(
-        Section(
+        epublication.Section(
             "Copyright",
             styles="template",
             content="""<p>You can create all sorts of pages that are not chapters as well, and simply give them different names.  As an idea you could use a page like this, and either list your name as the copyright or list it under another copyright, such as the <a href="https://en.wikipedia.org/wiki/GNU_General_Public_License">GNU License</a></p>
@@ -100,4 +102,4 @@ li {
 
 
 if __name__ == "__main__":
-    test()
+    test_write()

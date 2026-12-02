@@ -2,20 +2,22 @@
 
 import minixml
 
-from utils import safe
+from .utils import safe
 
 
 class Section:
     "Section in Publication; XHTML code container."
 
     def __init__(self, title, add_title=1, name=None, content=None, styles=True):
-        """'title' must be unique in the publication.
-        If 'name' is provided, it must be safe.
-        The XHTML 'body' element is automatically created.
-        If 'add_title' is non-zero, 'title' is added in an 'h' element as
-        the first element in the 'body' element.
-        If 'styles' is True, then all styles defined for the Publication are used.
-        If 'styles' is a string (whitespace delimited), then use only those.
+        """- `title` must be unique in the publication.
+        - `name` if provided, must be safe, e.g. only ASCII letters, digits,
+           underscore and dash.
+        - `add_title` if non-zero, 'title' is added in an 'h' element as
+           the first element in the XHTML 'body' element.
+        - 'styles' if True, then all styles defined for the `Publication` instance are used.
+           If a string (whitespace delimited), then use only those.
+
+        NOTE: The XHTML 'body' element is automatically created.
         """
         if not title:
             raise ValueError("Section title must be non-empty string")
@@ -37,7 +39,8 @@ class Section:
 
     def output(self):
         """Return the XHTML for this section.
-        The 'head' elements is created.
+        The XHTML `html` and `head` elements are created, the styles added
+        and the pre-existing `body` element is appended.
         """
         root = minixml.Element("html", xmlns="http://www.w3.org/1999/xhtml")
         root["xmlns:epub"] = "http://www.idpf.org/2007/ops"
@@ -58,18 +61,21 @@ class Section:
                 "link", href=f"CSS/{style}.css", rel="stylesheet", type="text/css"
             )
         root.append(self.body)
-        return root.output()
+        return minixml.unparse(root)
 
     def append(self, content):
         """Append the content to the 'body' element.
-        'content' is either a str or an 'minixml.Element' instance.
-        If str, then it will be parsed using 'minixml.parse'.
-        Content must *not* contain the 'html', 'head' and 'body' elements;
-        those are created automatically and wrapped around the content.
+
+        - `content` is either a str or an 'minixml.Element' instance.
+          If str, then it will be parsed using 'minixml.parse'.
+          It must *not* contain the 'html', 'head' and 'body' elements;
+          those are created automatically and wrapped around the content.
         """
         if isinstance(content, str):
             for elem in minixml.parse(f"<tmp>{content}</tmp>").children:
-                self.body.append(elem.free())
+                if isinstance(elem, minixml.Element):
+                    elem.free()
+                self.body.append(elem)
         elif isinstance(content, minixml.Element):
             self.body.append(content)
         else:
@@ -79,10 +85,14 @@ class Section:
         """Add a subsection to this section.
         The order of addition is significant for the TOC."""
         if section.publication:
-            raise ValueError(f"subsection '{section}' is already part of '{publication}'")
+            raise ValueError(
+                f"subsection '{section}' is already part of '{publication}'"
+            )
         if self.publication is None:
             if section.name in self.get_all_names():
-                raise ValueError(f"subsection name '{section.name}' is already in section")
+                raise ValueError(
+                    f"subsection name '{section.name}' is already in section"
+                )
         else:
             if section.name in self.publication.get_all_names():
                 raise ValueError(
@@ -115,5 +125,6 @@ class Section:
         ol["class"] = "toc"
         for subsection in subsections:
             li = ol.create("li")
+            li["class"] = "toc"
             li.create("a", href=f"{subsection.name}.xhtml").append(subsection.title)
             subsection.append_sections_list(li)

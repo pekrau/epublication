@@ -5,37 +5,61 @@ import zipfile
 
 import minixml
 
-from utils import safe
+from .utils import safe
 
 
 class Publication:
     "Publication class containing metadata, style sheets and sections with content."
 
     def __init__(
-        self, title: str, identifier: str, language="sv", toc=True, basic_style=True
+        self,
+        title: str,
+        identifier: str,
+        language: str = "sv",
+        creators: list[str] = [],
+        contributors: list[str] = [],
+        type: None | str = None,
+        source: None | str = None,
+        description: None | str = None,
+        subject: None | str = None,
+        publisher: None | str = None,
+        rights: None | str = None,
+        date: None | str = None,
+        toc: bool = True,
+        basic_style: bool = True,
     ):
-        """- 'title' is the title for the publication; required.
-        - 'identifier' should be a unique identifier for the publication; required.
-        - 'language' is a ISO 639 language code.
-        - 'toc' indicates whether a table of contents (TOC) is to be output.
-        - 'basic_style' if True includes a simple CSS stylesheet called 'basic'.
+        """Dublin Core metadata items are denoted (DC).
+        - `title` is the title for the publication; required. (DC)
+        - `identifier` should be a unique identifier for the publication; required. (DC)
+        - `language` is an ISO 639 language code. (DC)
+        - `creators` is a list of creator names (e.g. authors). (DC)
+        - `contributors` is a list of contributor names. (DC)
+        - `type` is the type of the publication. (DC)
+        - `source` is the source of the publication. (DC)
+        - `description` is a brief description of the publication. (DC)
+        - `subject` contains a list of keywords for the publication. (DC)
+        - `publisher` is the publisher of the publication. (DC)
+        - `rights` is the rights affirmation for the publication. (DC)
+        - `date` is the date of publication. Must be an ISO date `YYYY-MM-DD`. (DC)
+        - `toc` indicates whether a table of contents (TOC) is to be output.
+        - `basic_style` if True includes a simple CSS stylesheet called 'basic'.
         """
         if not title:
             raise ValueError("'title' may not be empty")
+        self.title = title
         if not identifier:
             raise ValueError("'identifier' may not be empty")
-        self.title = title  # Dublin Core
-        self.identifier = identifier  # Dublin Core
-        self.language = language  # Dublin Core
-        self.creators = []  # Dublin Core for authors
-        self.contributors = []  # Dublin core
-        self.type = None  # Dublin Core
-        self.source = None  # Dublin Core
-        self.description = None  # Dublin Core
-        self.subject = None  # Dublin Core
-        self.publisher = None  # Dublin Core
-        self.rights = None  # Dublin Core
-        self.date = None  # Dublin Core
+        self.identifier = identifier
+        self.language = language
+        self.creators = creators
+        self.contributors = contributors
+        self.type = type
+        self.source = source
+        self.description = description
+        self.subject = subject
+        self.publisher = publisher
+        self.rights = rights
+        self.date = date
         self.styles = {}  # Key: name, value: CSS code.
         if basic_style:
             self.add_basic_style()
@@ -71,7 +95,10 @@ mark {
   background-color: white;
 }
 ol.toc {
-  list-style: none;
+  list-style-type: none;
+}
+li.toc {
+  list-style-type: none;
 }
 """,
         )
@@ -89,7 +116,6 @@ ol.toc {
         """Add a Section instance having name, title, styles and XHTML content.
         The order of addition is significant for the TOC.
         """
-        assert isinstance(section, Section)
         assert section.publication is None
         section_names = set(section.get_all_names())
         publication_names = set(self.get_all_names())
@@ -118,15 +144,15 @@ ol.toc {
 
     def get_container_xml(self):
         "Return XML content for the 'container.xml' file to be part of the EPUB3 file."
-        result = minixml.Element(
+        container = minixml.Element(
             "container",
             version="1.0",
             xmlns="urn:oasis:names:tc:opendocument:xmlns:container",
         )
-        rootfile = result.create("rootfiles").create("rootfile")
+        rootfile = container.create("rootfiles").create("rootfile")
         rootfile["media-type"] = "application/oebps-package+xml"
         rootfile["full-path"] = "OEBPS/content.opf"
-        return result.output()
+        return minixml.unparse(container)
 
     def get_content_opf(self):
         "Return XML content for the 'content.opf' file to be part of the EPUB3 file."
@@ -180,7 +206,7 @@ ol.toc {
             spine.create("itemref", idref="toc")
         for section in self.get_all_sections():
             spine.create("itemref", idref=section.name)
-        return publication.output()
+        return minixml.unparse(publication)
 
     def get_toc_xhtml(self):
         "Return the XHTML content for the TOC."
@@ -207,12 +233,13 @@ ol.toc {
         h1["class"] = "frontmatter"
         h1.append("Table of contents")
         ol = nav.create("ol")
-        ol["class"] = "contents toc"
+        ol["class"] = "toc"
         for name, section in self.sections.items():
             li = ol.create("li")
+            li["class"] = "toc"
             li.create("a", href=f"{name}.xhtml").append(section.title)
             section.append_sections_list(li)
-        return publication.output()
+        return minixml.unparse(publication)
 
     def write(self, outfile):
         "Write the EPUB3 file."
