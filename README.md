@@ -2,37 +2,35 @@
 
 Simple package for generating a publication in EPUB3 format file.
 
-The `Publication` instance contains metadata, named CSS stylesheets
-and content in the form of instances of `Section`.
+The `Publication` instance contains metadata and named CSS stylesheets.
+The content is added in the form of instances of `Section`.
 
-The table of contents is generated automatically for a `Publication`
-instance if the initialization argument `toc` is True.
+The table of contents can be generated automatically for a `Publication`.
+It is based on the order of the added `Section` instances.
 
-A `Section` instance must have a non-empty title, which will be shown
+A `Section` instance must have a non-empty title. It will be shown
 in the table of contents, and is by default displayed at the top of
 the content.
 
-The XHTML content of a `Section` can be added by the initialization
-argument `conten t`, which must be either an `minixml.Element`
-instance (usually having children) or a string which is parsed into an
-`minixml.Element` instance. More content can be added by the `append`
-method.
+The XHTML content of a `Section` can be set at creation, and/or
+appended to the instance. It can be a string of pre-made XHTML code,
+or an instance of `minixml.Element`.
 
-The stylesheet(s) to use for a `Section` instance is set by the
-initialization argument `styles`. This is a blank-delimited list of
-the stylesheet names added to the `Publication` instance.
+By default, all stylesheets defined in the `Publication` instance
+will be used for the content in a `Section`. It is possible to
+set exactly which to use.
 
-A `Section` instance may contain subsections, which are added by
-`add_section`.
-
-This code was written using the minimal EPUB3 example in
-https://github.com/thansen0/sample-epub-minimal as a guide.
+A `Section` instance may contain subsections, which will also
+be included in the table of contents.
 
 # Software
 
 The code depends on the minixml package https://pypi.org/project/minixml/
 
 This code has been lovingly hand-crafted. No AI tools were used in its development.
+
+This code was written using the minimal EPUB3 example in
+https://github.com/thansen0/sample-epub-minimal as a guide.
 
 
 # License
