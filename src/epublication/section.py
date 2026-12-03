@@ -10,10 +10,11 @@ class Section:
 
     def __init__(self, title, add_title=1, name=None, content=None, styles=True):
         """- `title` must be unique in the publication.
-        - `name` if provided, must be safe, e.g. only ASCII letters, digits,
+        - `name` if provided, must be safe, e.g. contain only ASCII letters, digits,
            underscore and dash.
         - `add_title` if non-zero, 'title' is added in an 'h' element as
-           the first element in the XHTML 'body' element.
+           the first element in the XHTML 'body' element, where the value
+           determines the `h` level.
         - 'styles' if True, then all styles defined for the `Publication` instance are used.
            If a string (whitespace delimited), then use only those.
 
@@ -64,7 +65,7 @@ class Section:
         return minixml.unparse(root)
 
     def append(self, content):
-        """Append the content to the 'body' element.
+        """Append `content` to the 'body' element.
 
         - `content` is either a str or an 'minixml.Element' instance.
           If str, then it will be parsed using 'minixml.parse'.
@@ -82,8 +83,9 @@ class Section:
             raise ValueError(f"invalid content type: {type(content)}")
 
     def add_section(self, section: Section):
-        """Add a subsection to this section.
-        The order of addition is significant for the TOC."""
+        """Add a `Subsection` instance to this section.
+        The order of addition is significant for the table of contents.
+        """
         if section.publication:
             raise ValueError(
                 f"subsection '{section}' is already part of '{publication}'"
@@ -116,15 +118,15 @@ class Section:
             result.extend(subsection.get_all_sections())
         return result
 
-    def append_sections_list(self, li):
-        "Append the subsections of this section to the TOC list item, recursively."
-        subsections = [s for s in self.subsections.values()]
-        if not subsections:
-            return
-        ol = li.create("ol")
-        ol["class"] = "toc"
-        for subsection in subsections:
-            li = ol.create("li")
-            li["class"] = "toc"
-            li.create("a", href=f"{subsection.name}.xhtml").append(subsection.title)
-            subsection.append_sections_list(li)
+    # def _toc_append_sections_list(self, li):
+    #     "Append the subsections of this section to the TOC list item, recursively."
+    #     subsections = [s for s in self.subsections.values()]
+    #     if not subsections:
+    #         return
+    #     ol = li.create("ol")
+    #     ol["class"] = "toc"
+    #     for subsection in subsections:
+    #         li = ol.create("li")
+    #         li["class"] = "toc"
+    #         li.create("a", href=f"{subsection.name}.xhtml").append(subsection.title)
+    #         subsection._toc_append_sections_list(li)

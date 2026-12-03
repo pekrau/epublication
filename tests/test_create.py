@@ -1,11 +1,20 @@
-"Test creating a publications."
+"Test creating a publication."
+
+import io
+import zipfile
 
 import pytest
 import epublication
+import minixml
 
-def test_write():
-    "Set up and write a publication."
-    publication = epublication.Publication("Sample .epub Book", "isbn")
+
+def test_create():
+    "Test functions are not supposed to return anything."
+    create()
+
+def create():
+    "Create a publication and check contents of written file. Return the data."
+    publication = epublication.Publication("Sample .epub Book", "isbn", language="en")
     publication.add_style(
         "template",
         """h1 {
@@ -89,17 +98,52 @@ li {
         )
     )
 
+    TITLE = "Copyright"
+    CONTENT = """<p>You can create all sorts of pages that are not chapters as well, and simply give them different names.  As an idea you could use a page like this, and either list your name as the copyright or list it under another copyright, such as the <a href="https://en.wikipedia.org/wiki/GNU_General_Public_License">GNU License</a></p>
+        <p>Original data from <a href="https://github.com/thansen0/sample-epub-minimal">https://github.com/thansen0/sample-epub-minimal</a></p>"""
+    STYLENAME = "template"
+
     publication.add_section(
-        epublication.Section(
-            "Copyright",
-            styles="template",
-            content="""<p>You can create all sorts of pages that are not chapters as well, and simply give them different names.  As an idea you could use a page like this, and either list your name as the copyright or list it under another copyright, such as the <a href="https://en.wikipedia.org/wiki/GNU_General_Public_License">GNU License</a></p>
-        <p>Original data from <a href="https://github.com/thansen0/sample-epub-minimal">https://github.com/thansen0/sample-epub-minimal</a></p>""",
-        )
+        epublication.Section(TITLE, styles=STYLENAME, content=CONTENT)
     )
 
-    publication.write("minimal.epub")
+    outfile = io.BytesIO()
+    publication.write(outfile)
+    outfile.flush()
+    outfile.seek(0)
+    data = outfile.read()
+
+    infile = io.BytesIO(data)
+    with zipfile.ZipFile(infile) as zip:
+        names = zip.namelist()
+        assert "mimetype" in names
+        assert "META-INF/container.xml" in names
+        assert "OEBPS/CSS/template.css" in names
+        assert "OEBPS/content.opf" in names
+        assert "OEBPS/toc.xhtml" in names
+        assert f"OEBPS/{TITLE}.xhtml" in names
+        zip_root = minixml.parse(zip.read(f"OEBPS/{TITLE}.xhtml").decode("utf-8"))
+    
+    # Create the document from scratch and compare roots.
+    root = minixml.Element("html", xmlns="http://www.w3.org/1999/xhtml")
+    root["xmlns:epub"] = "http://www.idpf.org/2007/ops"
+    head = root.create("head")
+    head.create("title").append(TITLE)
+    head.create(
+        "link", href=f"CSS/{STYLENAME}.css", rel="stylesheet", type="text/css"
+    )
+    body = root.create("body")
+    body.create("h1").append(TITLE)
+    for elem in minixml.parse(f"<tmp>{CONTENT}</tmp>").children:
+        if isinstance(elem, minixml.Element):
+            elem.free()
+        body.append(elem)
+
+    assert zip_root == root
+
+    return data
 
 
 if __name__ == "__main__":
-    test_write()
+    with open("minimal.epub", "bw") as outfile:
+        outfile.write(create())

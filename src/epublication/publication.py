@@ -230,21 +230,30 @@ li.toc {
         nav = publication.create("body").create("nav", id="toc")
         nav["epub:type"] = "toc"
         h1 = nav.create("h1")
-        h1["class"] = "frontmatter"
+        h1["class"] = "toc" # XXX or frontmatter?
         h1.append("Table of contents")
         ol = nav.create("ol")
         ol["class"] = "toc"
-        for name, section in self.sections.items():
-            li = ol.create("li")
-            li["class"] = "toc"
-            li.create("a", href=f"{name}.xhtml").append(section.title)
-            section.append_sections_list(li)
+        for section in self.sections.values():
+            ol.append(self.get_toc_section_li(section))
         return minixml.unparse(publication)
 
-    def write(self, outfile):
+    def get_toc_section_li(self, section):
+        "Return the entry in the table of contents for this section, recursively."
+        li = minixml.Element("li")
+        li["class"] = "toc"
+        li.create("a", href=f"{section.name}.xhtml").append(section.title)
+        if section.subsections:
+            ol = li.create("ol")
+            ol["class"] = "toc"
+            for subsection in section.subsections.values():
+                ol.append(self.get_toc_section_li(subsection))
+        return li
+
+    def write(self, file_or_path):
         "Write the EPUB3 file."
         with zipfile.ZipFile(
-            outfile, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
+            file_or_path, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
         ) as zip:
             zip.writestr(
                 "mimetype",
