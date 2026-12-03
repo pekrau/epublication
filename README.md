@@ -97,17 +97,48 @@ document.write("example.epub")
 The produced `example.epub` file can be found at the
 [GitHub repository](https://github.com/pekrau/epublication).
 
+# API
+
+The `epublication` namespace contains the features most client software will need:
+
+* [Document](#document-objects) (class)
+* [Section](#section-objects) (class)
+
+These are automatically imported into `epublication` from `epublication.document`
+and `epublication.section`, which modules in most cases will not have to be
+imported directly by client software.
+
+The following was generated using **pydoc-markdown**
+https://github.com/NiklasRosenstein/pydoc-markdown
+
 <a id="epublication"></a>
 
 # epublication
 
 Simple package for generating a EPUB3 format file.
 
+<a id="epublication.utils"></a>
+
+# epublication.utils
+
+Various utility functions.
+
+<a id="epublication.utils.safe"></a>
+
+#### safe
+
+```python
+def safe(s)
+```
+
+Make string safe: convert to ASCII and replace non-safe characters with '-'.
+
 <a id="epublication.document"></a>
 
 # epublication.document
 
-Class Document containing metadata and the sections to output as an EPUB3 file.
+Defines the Document class containing metadata and the sections
+to output as an EPUB3 file.
 
 <a id="epublication.document.Document"></a>
 
@@ -186,7 +217,7 @@ def set_toc_style(name: str)
 ```
 
 Set the explicit style for the TOC.
-May be a whitespace-separated string of names.
+A string of white-space delimited stylesheet names.
 
 <a id="epublication.document.Document.add_section"></a>
 
@@ -273,7 +304,7 @@ Write the EPUB3 file.
 
 # epublication.section
 
-Class Section; a chapter or subsection in a Document instance.
+Defines the Section class; a chapter or subsection in a Document instance.
 
 <a id="epublication.section.Section"></a>
 
@@ -304,7 +335,8 @@ def __init__(title: str,
    the first element in the XHTML `body` element, where the value
    determines the `h` level.
 - `styles`: if True, then all styles defined for the `Document`
-   instance are used. If a string (whitespace delimited), then use only those.
+   instance are used. If a string, must contain white-space delimited
+   stylesheet names to be used.
 
 NOTE: The XHTML `body` element is automatically created.
 

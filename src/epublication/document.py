@@ -1,4 +1,6 @@
-"Class Document containing metadata and the sections to output as an EPUB3 file."
+"""Defines the Document class containing metadata and the sections
+to output as an EPUB3 file.
+"""
 
 import datetime as dt
 import zipfile
@@ -107,7 +109,7 @@ li.toc {
 
     def set_toc_style(self, name: str):
         """Set the explicit style for the TOC.
-        May be a whitespace-separated string of names.
+        A string of white-space delimited stylesheet names.
         """
         for n in name.split():
             if n not in self.styles:

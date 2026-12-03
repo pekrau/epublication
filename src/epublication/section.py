@@ -1,4 +1,4 @@
-"Class Section; a chapter or subsection in a Document instance."
+"Defines the Section class; a chapter or subsection in a Document instance."
 
 import minixml
 
@@ -23,7 +23,8 @@ class Section:
            the first element in the XHTML `body` element, where the value
            determines the `h` level.
         - `styles`: if True, then all styles defined for the `Document`
-           instance are used. If a string (whitespace delimited), then use only those.
+           instance are used. If a string, must contain white-space delimited
+           stylesheet names to be used.
 
         NOTE: The XHTML `body` element is automatically created.
         """
