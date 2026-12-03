@@ -49,7 +49,54 @@ This code has been lovingly hand-crafted. No AI tools were used in its developme
 pip install epublication
 ```
 
+The `minixml` will be installed automatically since it is a requirement.
+
 # Usage
+
+```
+import epublication
+import minixml
+
+publication = epublication.Publication(
+    "Example document",
+    "some_id",
+    creators=["Per Kraulis"],
+    language="en",
+)
+
+# Add content in the form of pre-made XHTML.
+chapter1 = epublication.Section(
+    "Chapter 1",
+    content="""<p>Add some text in the form of <code>XHTML</code> code.</p>"""
+)
+publication.add_section(chapter1)
+
+# Create `minixml.Element` tree explicitly and append to the section content.
+ol = minixml.Element("ol")
+ol.create("li").append("The first item.")
+ol.create("li").append("The second item.")
+ol.create("li").create("strong").append("The very important third item.")
+chapter1.append(ol)
+
+chapter2 = epublication.Section(
+    "Chapter 2",
+    content="""<p>The second chapter text.</p>"""
+)
+publication.add_section(chapter2)
+
+# Add a subsection to chapter 2.
+section = epublication.Section(
+    "A subsection of chapter 2",
+    add_title=False,        # Do not automatically add the title.
+    content="""<h2>Use this title</h2><p>The text for the subsection.</p>"""
+)
+chapter2.add_section(section)
+
+publication.write("example.epub")
+```
+
+The produced `example.epub` file can be found at the
+[GitHub repository](https://github.com/pekrau/epublication).
 
 # API
 
@@ -117,10 +164,10 @@ def __init__(title, add_title=1, name=None, content=None, styles=True)
 - `add_title` if non-zero, 'title' is added in an 'h' element as
    the first element in the XHTML 'body' element, where the value
    determines the `h` level.
-- 'styles' if True, then all styles defined for the `Publication` instance are used.
+- `styles` if True, then all styles defined for the `Publication` instance are used.
    If a string (whitespace delimited), then use only those.
 
-NOTE: The XHTML 'body' element is automatically created.
+NOTE: The XHTML `body` element is automatically created.
 
 <a id="epublication.section.Section.output"></a>
 
@@ -142,11 +189,11 @@ and the pre-existing `body` element is appended.
 def append(content)
 ```
 
-Append `content` to the 'body' element.
+Append `content` to the `body` element.
 
-- `content` is either a str or an 'minixml.Element' instance.
-  If str, then it will be parsed using 'minixml.parse'.
-  It must *not* contain the 'html', 'head' and 'body' elements;
+- `content` is either a str or an `minixml.Element` instance.
+  If str, then it will be parsed using `minixml.parse`.
+  It must *not* contain the `html`, `head` and `body` elements;
   those are created automatically and wrapped around the content.
 
 <a id="epublication.section.Section.add_section"></a>
@@ -302,7 +349,7 @@ Get a list of all sections, including subsections, recursively.
 def get_container_xml()
 ```
 
-Return XML content for the 'container.xml' file to be part of the EPUB3 file.
+Return XML content for the `container.xml` file to be part of the EPUB3 file.
 
 <a id="epublication.publication.Publication.get_content_opf"></a>
 
@@ -312,7 +359,7 @@ Return XML content for the 'container.xml' file to be part of the EPUB3 file.
 def get_content_opf()
 ```
 
-Return XML content for the 'content.opf' file to be part of the EPUB3 file.
+Return XML content for the `content.opf` file to be part of the EPUB3 file.
 
 <a id="epublication.publication.Publication.get_toc_xhtml"></a>
 

@@ -143,7 +143,7 @@ li.toc {
         return result
 
     def get_container_xml(self):
-        "Return XML content for the 'container.xml' file to be part of the EPUB3 file."
+        "Return XML content for the `container.xml` file to be part of the EPUB3 file."
         container = minixml.Element(
             "container",
             version="1.0",
@@ -155,7 +155,7 @@ li.toc {
         return minixml.unparse(container)
 
     def get_content_opf(self):
-        "Return XML content for the 'content.opf' file to be part of the EPUB3 file."
+        "Return XML content for the `content.opf` file to be part of the EPUB3 file."
         publication = minixml.Element(
             "package", xmlns="http://www.idpf.org/2007/opf", version="3.0"
         )

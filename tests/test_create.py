@@ -14,7 +14,14 @@ def test_create():
 
 def create():
     "Create a publication and check contents of written file. Return the data."
-    publication = epublication.Publication("Sample .epub Book", "isbn", language="en")
+    publication = epublication.Publication(
+        "Sample .epub Book",
+        "isbn",
+        creators=["Thomas Hansen", "Per Kraulis"],
+        contributors=[f"epublication {epublication.__version__}"],
+        description="Testing a few chapters, a subsection, and a TOC.",
+        language="en",
+    )
     publication.add_style(
         "template",
         """h1 {
@@ -46,10 +53,6 @@ li {
 	line-height: 1.4em;
 }""",
     )
-    publication.creators.append("Thomas Hansen")
-    publication.creators.append("Per Kraulis")
-    publication.contributors.append(f"epublication {epublication.__version__}")
-    publication.description = "Testing a few chapters, a subsection, and a TOC."
     publication.add_section(
         epublication.Section(
             "Chapter 1",

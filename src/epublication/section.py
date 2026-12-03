@@ -12,13 +12,14 @@ class Section:
         """- `title` must be unique in the publication.
         - `name` if provided, must be safe, e.g. contain only ASCII letters, digits,
            underscore and dash.
-        - `add_title` if non-zero, 'title' is added in an 'h' element as
-           the first element in the XHTML 'body' element, where the value
+        - `add_title` if positive, `title` is added in an `h` element as
+           the first element in the XHTML `body` element, where the value
            determines the `h` level.
-        - 'styles' if True, then all styles defined for the `Publication` instance are used.
+        - `styles` if True, then all styles defined for the `Publication`
+           instance are used.
            If a string (whitespace delimited), then use only those.
 
-        NOTE: The XHTML 'body' element is automatically created.
+        NOTE: The XHTML `body` element is automatically created.
         """
         if not title:
             raise ValueError("Section title must be non-empty string")
@@ -31,8 +32,8 @@ class Section:
         else:
             self.styles = styles
         self.body = minixml.Element("body")
-        if add_title:
-            self.body.create(f"h{max(1, min(add_title, 6))}").append(self.title)
+        if add_title > 0:
+            self.body.create(f"h{min(add_title, 6)}").append(self.title)
         if content:
             self.append(content)
         self.publication = None
@@ -65,11 +66,11 @@ class Section:
         return minixml.unparse(root)
 
     def append(self, content):
-        """Append `content` to the 'body' element.
+        """Append `content` to the `body` element.
 
-        - `content` is either a str or an 'minixml.Element' instance.
-          If str, then it will be parsed using 'minixml.parse'.
-          It must *not* contain the 'html', 'head' and 'body' elements;
+        - `content` is either a str or an `minixml.Element` instance.
+          If str, then it will be parsed using `minixml.parse`.
+          It must *not* contain the `html`, `head` and `body` elements;
           those are created automatically and wrapped around the content.
         """
         if isinstance(content, str):
@@ -117,16 +118,3 @@ class Section:
             result.append(subsection)
             result.extend(subsection.get_all_sections())
         return result
-
-    # def _toc_append_sections_list(self, li):
-    #     "Append the subsections of this section to the TOC list item, recursively."
-    #     subsections = [s for s in self.subsections.values()]
-    #     if not subsections:
-    #         return
-    #     ol = li.create("ol")
-    #     ol["class"] = "toc"
-    #     for subsection in subsections:
-    #         li = ol.create("li")
-    #         li["class"] = "toc"
-    #         li.create("a", href=f"{subsection.name}.xhtml").append(subsection.title)
-    #         subsection._toc_append_sections_list(li)
