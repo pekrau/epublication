@@ -116,22 +116,6 @@ https://github.com/NiklasRosenstein/pydoc-markdown
 
 Simple package for generating a publication in EPUB3 format file.
 
-<a id="epublication.utils"></a>
-
-# epublication.utils
-
-Various utility functions.
-
-<a id="epublication.utils.safe"></a>
-
-#### safe
-
-```python
-def safe(s)
-```
-
-Make string safe: convert to ASCII and replace non-safe characters with '-'.
-
 <a id="epublication.section"></a>
 
 # epublication.section
