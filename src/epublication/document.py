@@ -1,4 +1,4 @@
-"Class Publication containing metadata and the sections to output as an EPUB3 file."
+"Class Document containing metadata and the sections to output as an EPUB3 file."
 
 import datetime as dt
 import zipfile
@@ -8,8 +8,8 @@ import minixml
 from .utils import safe
 
 
-class Publication:
-    "Publication class containing metadata, style sheets and sections with content."
+class Document:
+    "Document class containing metadata, stylesheets and sections with content."
 
     def __init__(
         self,
@@ -29,20 +29,20 @@ class Publication:
         basic_style: bool = True,
     ):
         """Dublin Core metadata items are denoted (DC).
-        - `title` is the title for the publication; required. (DC)
-        - `identifier` should be a unique identifier for the publication; required. (DC)
-        - `language` is an ISO 639 language code. (DC)
-        - `creators` is a list of creator names (e.g. authors). (DC)
-        - `contributors` is a list of contributor names. (DC)
-        - `type` is the type of the publication. (DC)
-        - `source` is the source of the publication. (DC)
-        - `description` is a brief description of the publication. (DC)
-        - `subject` contains a list of keywords for the publication. (DC)
-        - `publisher` is the publisher of the publication. (DC)
-        - `rights` is the rights affirmation for the publication. (DC)
-        - `date` is the date of publication. Must be an ISO date `YYYY-MM-DD`. (DC)
-        - `toc` indicates whether a table of contents (TOC) is to be output.
-        - `basic_style` if True defines a simple CSS stylesheet called 'basic'.
+        - `title`: the title for the document; required. (DC)
+        - `identifier`: should be a unique identifier for the document; required. (DC)
+        - `language`: an ISO 639 language code. (DC)
+        - `creators`: a list of creator names (e.g. authors). (DC)
+        - `contributors`: a list of contributor names. (DC)
+        - `type`: specifies the type of the document. (DC)
+        - `source`: the source of the document. (DC)
+        - `description`: a brief description of the document. (DC)
+        - `subject`: a list of keywords for the document. (DC)
+        - `publisher`: the publisher of the document. (DC)
+        - `rights`: the rights affirmation for the document. (DC)
+        - `date`: a date for the document. Must be an ISO date `YYYY-MM-DD`. (DC)
+        - `toc`: whether a table of contents (TOC) is to be output.
+        - `basic_style`: if True defines a simple CSS stylesheet named 'basic'.
         """
         if not title:
             raise ValueError("'title' may not be empty")
@@ -60,24 +60,26 @@ class Publication:
         self.publisher = publisher
         self.rights = rights
         self.date = date
-        self.styles = {}  # Key: name, value: CSS code.
+        self.styles = {}  # Key: name, value: stylesheet (CSS code).
         if basic_style:
             self.add_basic_style()
         self.toc = toc
-        # All styles used for TOC. Else list of style names.
-        self.toc_styles = True
+        # By default, use all styles used for TOC. Else style name(s).
+        self.toc_style = True
         self.sections = {}  # Key: name, value: Section instance.
 
-    def add_style(self, name: str, css: str):
-        "Add the named style CSS code."
+    def add_style(self, name: str, stylesheet: str):
+        """Add the code for the named stylesheet (CSS code).
+        Will overwrite any previously defined stylesheet with that name.
+        """
         if not name:
             raise ValueError("'name' may not be empty")
         if name != safe(name):
             raise ValueError("'name' may not contain non-safe characters")
-        self.styles[name] = css
+        self.styles[name] = stylesheet
 
     def add_basic_style(self):
-        "Add a style CSS file named 'basic', for convenience."
+        "Add a simple stylesheet named 'basic'; for convenience."
         self.add_style(
             "basic",
             """body {
@@ -103,29 +105,29 @@ li.toc {
 """,
         )
 
-    def add_toc_style(self, name):
-        "Set the explicit style for the TOC. Added to the current list, if any."
-        if name not in self.styles:
-            raise ValueError(f"style '{name}' not defined in publication")
-        if isinstance(self.toc_styles, list):
-            self.toc_styles.append(name)
-        else:
-            self.toc_style = [name]
+    def set_toc_style(self, name: str):
+        """Set the explicit style for the TOC.
+        May be a whitespace-separated string of names.
+        """
+        for n in name.split():
+            if n not in self.styles:
+                raise ValueError(f"stylesheet '{n}' not defined in document")
+        self.toc_style = name
 
     def add_section(self, section):
-        """Add a Section instance having name, title, styles and XHTML content.
+        """Add a Section instance having name, title, stylesheets and XHTML content.
         The order of addition is significant for the TOC.
         """
-        assert section.publication is None
+        assert section.document is None
         section_names = set(section.get_all_names())
-        publication_names = set(self.get_all_names())
+        document_names = set(self.get_all_names())
         names = ", ".join(
-            [f"'n'" for n in section_names.intersection(publication_names)]
+            [f"'n'" for n in section_names.intersection(document_names)]
         )
         if names:
-            raise ValueError(f"section name(s) {names} already in publication")
+            raise ValueError(f"section name(s) {names} already in document")
         self.sections[section.name] = section
-        section.publication = self
+        section.document = self
 
     def get_all_names(self):
         "Get names for all sections and their subsections, recursively."
@@ -144,24 +146,24 @@ li.toc {
 
     def get_container_xml(self):
         "Return XML content for the `container.xml` file to be part of the EPUB3 file."
-        container = minixml.Element(
+        root = minixml.Element(
             "container",
             version="1.0",
             xmlns="urn:oasis:names:tc:opendocument:xmlns:container",
         )
-        rootfile = container.create("rootfiles").create("rootfile")
+        rootfile = root.create("rootfiles").create("rootfile")
         rootfile["media-type"] = "application/oebps-package+xml"
         rootfile["full-path"] = "OEBPS/content.opf"
-        return minixml.unparse(container)
+        return minixml.unparse(root)
 
     def get_content_opf(self):
         "Return XML content for the `content.opf` file to be part of the EPUB3 file."
-        publication = minixml.Element(
+        root = minixml.Element(
             "package", xmlns="http://www.idpf.org/2007/opf", version="3.0"
         )
-        publication["xmlns:dc"] = "http://purl.org/dc/elements/1.1/"
-        publication["unique-identifier"] = "identifier"
-        metadata = publication.create("metadata")
+        root["xmlns:dc"] = "http://purl.org/dc/elements/1.1/"
+        root["unique-identifier"] = "identifier"
+        metadata = root.create("metadata")
         metadata.create("dc:title", id="title").append(self.title)
         metadata.create("dc:identifier", id="identifier").append(self.identifier)
         metadata.create("dc:language").append(self.language)
@@ -188,7 +190,7 @@ li.toc {
         metadata.create("meta", property="dcterms:modified").append(
             dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         )
-        manifest = publication.create("manifest")
+        manifest = root.create("manifest")
         if self.toc:
             item = manifest.create("item", id="toc", href="toc.xhtml", properties="nav")
             item["media-type"] = "application/xhtml+xml"
@@ -201,42 +203,44 @@ li.toc {
             )
             item["media-type"] = "application/xhtml+xml"
 
-        spine = publication.create("spine")
+        spine = root.create("spine")
         if self.toc:
             spine.create("itemref", idref="toc")
         for section in self.get_all_sections():
             spine.create("itemref", idref=section.name)
-        return minixml.unparse(publication)
+        return minixml.unparse(root)
 
     def get_toc_xhtml(self):
         "Return the XHTML content for the TOC."
         assert self.toc
-        publication = minixml.Element("html", xmlns="http://www.w3.org/1999/xhtml")
-        publication["xmlns:epub"] = "http://www.idpf.org/2007/ops"
-        head = publication.create("head")
-        head.create("title").append("TOC")
-        if self.toc_styles is True:
+        root = minixml.Element("html", xmlns="http://www.w3.org/1999/xhtml")
+        root["xmlns:epub"] = "http://www.idpf.org/2007/ops"
+        head = root.create("head")
+        head.create("title").append("Table Of Content")
+        if self.toc_style is True:
             styles = list(self.styles.keys())
-        elif isinstance(self.toc_styles, list):
-            styles = self.toc_styles
+        elif isinstance(self.toc_style, str):
+            styles = self.toc_style.split()
         else:
             styles = []
         for style in styles:
             if style not in self.styles:
-                raise ValueError(f"TOC style '{style}' is not present in publication")
+                raise ValueError(
+                    f"TOC stylesheet '{style}' is not present in document"
+                )
             head.create(
                 "link", href=f"CSS/{style}.css", rel="stylesheet", type="text/css"
             )
-        nav = publication.create("body").create("nav", id="toc")
+        nav = root.create("body").create("nav", id="toc")
         nav["epub:type"] = "toc"
         h1 = nav.create("h1")
-        h1["class"] = "toc" # XXX or frontmatter?
+        h1["class"] = "toc"  # XXX or frontmatter?
         h1.append("Table of contents")
         ol = nav.create("ol")
         ol["class"] = "toc"
         for section in self.sections.values():
             ol.append(self.get_toc_section_li(section))
-        return minixml.unparse(publication)
+        return minixml.unparse(root)
 
     def get_toc_section_li(self, section):
         "Return the entry in the table of contents for this section, recursively."

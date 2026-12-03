@@ -1,6 +1,6 @@
 [project]
 name = "epublication"
-version = "0.5.0"
+version = "0.6.0"
 description = "Simple package for generating a publication in EPUB3 format file."
 readme = "README.md"
 authors = [

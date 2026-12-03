@@ -1,4 +1,4 @@
-"Test creating a publication."
+"Test creating a document."
 
 import io
 import zipfile
@@ -12,9 +12,10 @@ def test_create():
     "Test functions are not supposed to return anything."
     create()
 
+
 def create():
-    "Create a publication and check contents of written file. Return the data."
-    publication = epublication.Publication(
+    "Create a document and check contents of written file. Return the data."
+    document = epublication.Document(
         "Sample .epub Book",
         "isbn",
         creators=["Thomas Hansen", "Per Kraulis"],
@@ -22,7 +23,7 @@ def create():
         description="Testing a few chapters, a subsection, and a TOC.",
         language="en",
     )
-    publication.add_style(
+    document.add_style(
         "template",
         """h1 {
   text-align: right;
@@ -53,7 +54,7 @@ li {
 	line-height: 1.4em;
 }""",
     )
-    publication.add_section(
+    document.add_section(
         epublication.Section(
             "Chapter 1",
             styles="template",
@@ -91,7 +92,7 @@ li {
 
 	<p>Proin a lobortis justo. Morbi metus ante, tempor id augue sit amet, finibus luctus nibh. Sed efficitur vehicula posuere. Fusce rutrum placerat auctor. Vestibulum ut sollicitudin purus. Praesent ullamcorper ex nisi, vitae finibus risus congue eu. Fusce volutpat efficitur commodo. Fusce pulvinar lobortis sodales. Proin eget eros ac augue pulvinar efficitur. Mauris at condimentum mi. Sed sit amet mi vel tortor interdum cursus.</p>""",
     )
-    publication.add_section(chapter2)
+    document.add_section(chapter2)
     chapter2.add_section(
         epublication.Section(
             "A subsection to chapter 2",
@@ -106,16 +107,17 @@ li {
         <p>Original data from <a href="https://github.com/thansen0/sample-epub-minimal">https://github.com/thansen0/sample-epub-minimal</a></p>"""
     STYLENAME = "template"
 
-    publication.add_section(
+    document.add_section(
         epublication.Section(TITLE, styles=STYLENAME, content=CONTENT)
     )
 
     outfile = io.BytesIO()
-    publication.write(outfile)
+    document.write(outfile)
     outfile.flush()
     outfile.seek(0)
     data = outfile.read()
 
+    # Check contents of the created EPUB3 file.
     infile = io.BytesIO(data)
     with zipfile.ZipFile(infile) as zip:
         names = zip.namelist()
@@ -126,15 +128,13 @@ li {
         assert "OEBPS/toc.xhtml" in names
         assert f"OEBPS/{TITLE}.xhtml" in names
         zip_root = minixml.parse(zip.read(f"OEBPS/{TITLE}.xhtml").decode("utf-8"))
-    
+
     # Create the document from scratch and compare roots.
     root = minixml.Element("html", xmlns="http://www.w3.org/1999/xhtml")
     root["xmlns:epub"] = "http://www.idpf.org/2007/ops"
     head = root.create("head")
     head.create("title").append(TITLE)
-    head.create(
-        "link", href=f"CSS/{STYLENAME}.css", rel="stylesheet", type="text/css"
-    )
+    head.create("link", href=f"CSS/{STYLENAME}.css", rel="stylesheet", type="text/css")
     body = root.create("body")
     body.create("h1").append(TITLE)
     for elem in minixml.parse(f"<tmp>{CONTENT}</tmp>").children:

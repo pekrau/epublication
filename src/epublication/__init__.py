@@ -1,8 +1,6 @@
-"Simple package for generating a publication in EPUB3 format file."
+"Simple package for generating a EPUB3 format file."
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
-import minixml
-
-from .publication import Publication
+from .document import Document
 from .section import Section
