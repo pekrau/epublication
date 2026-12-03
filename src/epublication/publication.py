@@ -42,7 +42,7 @@ class Publication:
         - `rights` is the rights affirmation for the publication. (DC)
         - `date` is the date of publication. Must be an ISO date `YYYY-MM-DD`. (DC)
         - `toc` indicates whether a table of contents (TOC) is to be output.
-        - `basic_style` if True includes a simple CSS stylesheet called 'basic'.
+        - `basic_style` if True defines a simple CSS stylesheet called 'basic'.
         """
         if not title:
             raise ValueError("'title' may not be empty")

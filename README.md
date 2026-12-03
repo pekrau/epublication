@@ -55,6 +55,7 @@ The `minixml` will be installed automatically since it is a requirement.
 import epublication
 import minixml
 
+# By default, a CSS stylesheet named 'basic' is defined.
 publication = epublication.Publication(
     "Example document",
     "some_id",
@@ -260,7 +261,7 @@ Dublin Core metadata items are denoted (DC).
 - `rights` is the rights affirmation for the publication. (DC)
 - `date` is the date of publication. Must be an ISO date `YYYY-MM-DD`. (DC)
 - `toc` indicates whether a table of contents (TOC) is to be output.
-- `basic_style` if True includes a simple CSS stylesheet called 'basic'.
+- `basic_style` if True defines a simple CSS stylesheet called 'basic'.
 
 <a id="epublication.publication.Publication.add_style"></a>
 

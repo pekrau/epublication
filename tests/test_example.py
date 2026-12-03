@@ -11,6 +11,8 @@ def test_example():
 
 def example(write=False):
     "Create a publication. Return the data."
+
+    # By default, a CSS stylesheet named 'basic' is defined.
     publication = epublication.Publication(
         "Example document",
         "some_id",
